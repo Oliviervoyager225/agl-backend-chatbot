@@ -11,6 +11,6 @@ COPY src/ src/
 
 ENV PYTHONPATH=/app/src
 
-EXPOSE 7860
+EXPOSE 8000
 
-CMD ["uv", "run", "--no-sync", "python", "-m", "backend.gradio"]
+CMD ["uv", "run", "--no-sync", "uvicorn", "backend.app.api:app", "--host", "0.0.0.0", "--port", "8000"]

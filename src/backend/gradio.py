@@ -108,7 +108,7 @@ def _create_app() -> gr.Blocks:
 def main() -> None:
     """Launch the Gradio web UI."""
     app = _create_app()
-    app.launch(server_name="0.0.0.0")
+    app.launch(server_name="0.0.0.0",share=True)
 
 
 if __name__ == "__main__":
