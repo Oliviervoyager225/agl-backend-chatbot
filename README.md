@@ -26,7 +26,7 @@ User Query
 └─────────┘
 ```
 
-**Stack:** Python 3.12 · LangGraph · Gemini (`gemini-3-flash-preview`) · Qdrant · Tavily · pydantic-settings
+**Stack:** Python 3.12 · LangGraph · Gemini (`gemini-3-flash-preview`) · Qdrant · Tavily · FastAPI · Gradio · pydantic-settings
 
 ## Setup
 
@@ -62,17 +62,33 @@ docker run -d -p 6333:6333 qdrant/qdrant
 
 ## Usage
 
+All `python -m` commands must be run from the `src/` directory.
+
 ```bash
-# Ingest scraped data into Qdrant
+# Ingest scraped data into Qdrant (full re-index)
 python -m backend.scripts.ingest
 
-# Start the Gradio web UI (http://localhost:7860)
+# Gradio web UI (http://localhost:7860)
+python -m backend.gradio
+
+# Terminal chatbot (interactive, streaming)
 python -m backend.main
 
-# Run the web crawler
+# FastAPI server (http://localhost:8000)
+uvicorn backend.app.api:app --host 0.0.0.0 --port 8000
+
+# Web crawler
 python src/backend/utils/crawler.py                    # full crawl
 python src/backend/utils/crawler.py --single <URL>     # single page
 ```
+
+### FastAPI endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Readiness check |
+| `POST` | `/chat` | Streaming chat (SSE) — body: `{"question": "...", "thread_id": "..."}` |
+| `POST` | `/ingest` | Trigger document sync on demand |
 
 ## Testing
 
