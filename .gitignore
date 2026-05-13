@@ -147,6 +147,9 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# Claude Code
+.claude/
+
 # Environments
 .env
 .envrc

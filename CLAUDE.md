@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+RAG-first enterprise chatbot for Africa Global Logistics (AGL). Answers user questions by searching a Qdrant knowledge base (scraped from aglgroup.com), falling back to Tavily web search when the knowledge base has no relevant results.
+
+## Tech Stack
+
+- Python 3.12, managed with **uv**
+- **LangGraph** + **LangChain** for agent orchestration
+- **Gemini** (`gemini-3-flash-preview`) for LLM, `text-embedding-004` for embeddings
+- **Qdrant** for vector storage
+- **Tavily** for web search fallback
+- **pydantic-settings** for configuration
+- **BeautifulSoup4** for web scraping
+
+## Commands
+
+```bash
+# Docker Compose (recommended)
+docker compose up --build              # Start Qdrant + backend
+docker compose up -d                   # Start in background
+docker compose down                    # Stop all services
+
+# Local development
+uv sync --extra dev                       # Install all deps
+python -m backend.scripts.ingest          # Ingest data into Qdrant
+python -m backend.main                    # Start Gradio web UI (localhost:7860)
+python src/backend/utils/crawler.py       # Full website crawl
+python src/backend/utils/crawler.py --single <URL>  # Single page extract
+pytest -v                                 # Run all tests
+pytest src/tests/backend/test_loader.py::test_load_pages_reads_json  # Single test
+ruff check src/                           # Lint
+black --target-version py312 src/         # Format
+```
+
+## Architecture
+
+- `src/backend/config.py` — `Settings` via pydantic-settings, loads `.env` from project root (`PROJECT_ROOT = Path(__file__).resolve().parents[2]`)
+- `src/backend/ingestion/` — Data pipeline: `loader.py` reads JSON, `embedder.py` wraps Gemini embeddings, `indexer.py` upserts into Qdrant (1 page = 1 chunk, deterministic IDs via SHA-256 of link)
+- `src/backend/vectorstore/qdrant_client.py` — Qdrant connection + auto-creates collection (768-dim cosine)
+- `src/backend/tools/` — LangChain `@tool` functions: `qdrant_search.py` (RAG) and `web_search.py` (Tavily fallback)
+- `src/backend/agent/` — LangGraph `StateGraph`: `state.py` (AgentState), `prompts.py` (system prompt), `llm.py` (Gemini factory), `graph.py` (agent→tools→agent loop with `ToolNode` + `tools_condition`)
+- `src/backend/main.py` — Gradio web UI entrypoint
+- `src/backend/utils/crawler.py` — BFS web crawler for aglgroup.com, supports `--single` for one page
+- `data/website_scrape/` — Scraped JSON data (each file is `[{title, text, link}]`)
+- `src/tests/backend/` — Pytest suite with all external deps mocked
+
+## Key Design Decisions
+
+- The agent MUST call `qdrant_search_tool` first; `web_search_tool` is only a fallback.
+- System prompt enforces: cite only `link`/`url`, reply in user's language, never fabricate.
+- Package is `backend` (importable from `src/backend/`), configured via `[tool.setuptools.packages.find] where = ["src"]`.
+- Tests use `pythonpath = ["src"]` in pyproject.toml so `backend` is importable without install.
