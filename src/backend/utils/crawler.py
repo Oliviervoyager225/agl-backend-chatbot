@@ -149,6 +149,11 @@ if __name__ == "__main__":
         page = fetch_single(args.single)
         if page:
             print(json.dumps(page, ensure_ascii=False, indent=2))
+            filepath = OUTPUT_DIR / f"{page['title']}.json"
+            existing = json.loads(filepath.read_text(encoding="utf-8")) if filepath.exists() else []
+            existing.append(page)
+            filepath.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+            logger.info("Saved to %s (%d pages total)", filepath, len(existing))
     else:
         logger.info("Starting crawl from %s", START_URL)
         result = crawl(START_URL)
