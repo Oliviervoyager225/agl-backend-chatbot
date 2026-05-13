@@ -26,7 +26,7 @@ User Query
 └─────────┘
 ```
 
-**Stack:** Python 3.12 · LangGraph · Gemini (`gemini-3-flash-preview`) · Qdrant · Tavily · FastAPI · Gradio · pydantic-settings
+**Stack:** Python 3.12 · LangGraph · Gemini (`gemini-3-flash-preview`) · Qdrant · DuckDuckGo · FastAPI · Gradio · pydantic-settings
 
 ## Setup
 
@@ -57,7 +57,6 @@ docker run -d -p 6333:6333 qdrant/qdrant
 | Variable | Description |
 |---|---|
 | `GOOGLE_API_KEY` | Google AI / Gemini API key |
-| `TAVILY_API_KEY` | Tavily search API key |
 | `QDRANT_URL` | Qdrant server URL (default: `http://localhost:6333`) |
 
 ## Usage
