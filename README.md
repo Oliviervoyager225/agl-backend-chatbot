@@ -1,4 +1,4 @@
-# AGL Chatbot
+# AGL Backend Chatbot
 
 RAG-first enterprise chatbot for **Africa Global Logistics (AGL)**.
 Uses a scraped knowledge base with Gemini + Qdrant, and falls back to web search when needed.

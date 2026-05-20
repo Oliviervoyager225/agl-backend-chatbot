@@ -1,5 +1,5 @@
 [project]
-name = "agl-chatbot"
+name = "agl-backend-chatbot"
 version = "0.1.0"
 description = "RAG-first enterprise chatbot for Africa Global Logistics (AGL)"
 readme = "README.md"
